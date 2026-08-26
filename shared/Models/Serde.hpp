@@ -1,6 +1,13 @@
 #pragma once
 
-#include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
+#if __has_include("beatsaber-hook/shared/rapidjson.hpp")
+    #include "beatsaber-hook/shared/rapidjson.hpp"
+#elif __has_include("beatsaber-hook/shared/config/rapidjson-utils.hpp")
+    #include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
+#else
+    #error "No compatible beatsaber-hook RapidJSON header found"
+#endif
+
 #include "../Exceptions.hpp"
 #include <fmt/core.h>
 

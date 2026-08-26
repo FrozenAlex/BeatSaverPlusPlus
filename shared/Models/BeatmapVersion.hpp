@@ -2,6 +2,7 @@
 
 #include "../macros.hpp"
 #include "./BeatmapDifficulty.hpp"
+#include <filesystem>
 #include <future>
 
 namespace BeatSaver::Models {

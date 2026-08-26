@@ -17,6 +17,7 @@
 #include <future>
 #include <map>
 #include <type_traits>
+#include <fmt/ranges.h>
 
 #if defined(BEATSAVER_PLUSPLUS_AUTO_INIT) && __has_include("songcore/shared/SongCore.hpp")
 #include "songcore/shared/SongCore.hpp"
