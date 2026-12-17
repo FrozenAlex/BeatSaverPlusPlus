@@ -2,7 +2,7 @@
 #include "Utils.hpp"
 #include "logging.hpp"
 
-#include "web-utils/shared/RatelimitedDispatcher.hpp"
+#include "web-utils/RatelimitedDispatcher.hpp"
 #include "Exceptions.hpp"
 #include <chrono>
 #include <ctime>

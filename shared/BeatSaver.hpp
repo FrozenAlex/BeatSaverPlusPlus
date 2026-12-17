@@ -9,23 +9,14 @@
 #include "./Models/PlaylistPage.hpp"
 #include "./Models/PlaylistSearchPage.hpp"
 
-#include "BeatSaver.hpp"
-#include "web-utils/shared/DownloaderUtility.hpp"
-#include "web-utils/shared/RatelimitedDispatcher.hpp"
+#include "web-utils/DownloaderUtility.hpp"
+#include "web-utils/RatelimitedDispatcher.hpp"
 
 #include <chrono>
 #include <future>
 #include <map>
 #include <type_traits>
 #include <fmt/ranges.h>
-
-#if defined(BEATSAVER_PLUSPLUS_AUTO_INIT) && __has_include("songcore/shared/SongCore.hpp")
-#include "songcore/shared/SongCore.hpp"
-/// @brief automatically initialize the library if you define the macro and have songcore as a dependency as well
-static __attribute__((constructor)) void beatsaver_plusplus_auto_init() {
-    BeatSaver::API::Init(SongCore::API::Loading::GetPreferredCustomLevelPath());
-}
-#endif
 
 /// API in this header is based on https://api.beatsaver.com/docs/index.html?url=./swagger.json
 
@@ -1628,3 +1619,11 @@ namespace BeatSaver::API {
 #define BEATSAVER_PLUSPLUS_GET(func, ...) BeatSaver::API::GetBeatsaverDownloader().Get<BeatSaver::API::BeatSaverResponse_t<&func>>(func(__VA_ARGS__))
 #define BEATSAVER_PLUSPLUS_GET_ASYNC(func, finished, ...) BeatSaver::API::GetBeatsaverDownloader().GetAsync<BeatSaver::API::BeatSaverResponse_t<&func>>(func(__VA_ARGS__), finished)
 #define BEATSAVER_PLUSPLUS_GET_FUTURE(func, ...) BeatSaver::API::GetBeatsaverDownloader().GetAsync<BeatSaver::API::BeatSaverResponse_t<&func>>(func(__VA_ARGS__))
+
+#if defined(BEATSAVER_PLUSPLUS_AUTO_INIT) && __has_include("songcore/SongCore.hpp")
+#include "songcore/SongCore.hpp"
+/// @brief automatically initialize the library if you define the macro and have songcore as a dependency as well
+static __attribute__((constructor)) void beatsaver_plusplus_auto_init() {
+    BeatSaver::API::Init(SongCore::API::Loading::GetPreferredCustomLevelPath());
+}
+#endif

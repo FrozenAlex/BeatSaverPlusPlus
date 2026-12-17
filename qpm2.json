@@ -1,0 +1,59 @@
+{
+  "configVersion": "2.0.0",
+  "id": "beatsaverplusplus",
+  "version": "0.2.4",
+  "additionalData": {
+    "url": "https://github.com/bsq-ports/BeatSaverPlusPlus"
+  },
+  "workspace": {
+    "scripts": {
+      "build": [
+        "pwsh ./scripts/build.ps1 -release"
+      ],
+      "clean": [
+        "pwsh ./scripts/build.ps1 -clean"
+      ],
+      "qmod": [
+        "qpm2 qmod zip"
+      ]
+    },
+    "ndk": "^30.0.16248370",
+    "outBinaries": [
+      "build/libbeatsaverplusplus.so"
+    ],
+    "toolchainOut": "toolchain.json",
+    "cmake": true
+  },
+  "qmod": {
+    "id": "beatsaverplusplus",
+    "template": "mod.template.json",
+    "output": "BeatSaverPlusPlus.qmod",
+    "searchDirs": [
+      "./build",
+      "./extern/libs"
+    ],
+    "includeFiles": []
+  },
+  "dependencies": {
+    "paper2_scotland2": {
+      "versionRange": "^4.8.1",
+      "qmod": "required"
+    },
+    "web-utils": {
+      "versionRange": "^1.0.0",
+      "qmod": "required"
+    },
+    "beatsaber-hook": {
+      "versionRange": "^10.0.0",
+      "qmod": "required"
+    }
+  },
+  "devDependencies": {
+    "zip": {
+      "versionRange": "^1.7.4",
+      "qmod": "none"
+    }
+  },
+  "dependenciesDirectory": "extern",
+  "sharedDirectory": "shared"
+}

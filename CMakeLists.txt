@@ -1,101 +1,48 @@
 cmake_minimum_required(VERSION 3.22)
-include(${CMAKE_CURRENT_LIST_DIR}/cmake/quest.cmake)
-project(beatsaverplusplus VERSION ${PACKAGE_VERSION})
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED 20)
-set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
-set(CMAKE_CXX_VISIBILITY_PRESET hidden)
-set(CMAKE_VISIBILITY_INLINES_HIDDEN 1)
+file(READ "${CMAKE_CURRENT_LIST_DIR}/qpm2.json" QPM_MANIFEST)
+string(JSON PACKAGE_ID GET "${QPM_MANIFEST}" id)
+string(JSON PACKAGE_VERSION GET "${QPM_MANIFEST}" version)
 
-set(SRC_DIR ${CMAKE_CURRENT_LIST_DIR}/src)
-set(INCLUDE_DIR ${CMAKE_CURRENT_LIST_DIR}/include)
-
-file(GLOB_RECURSE c_files ${SRC_DIR}/*.c)
-file(GLOB_RECURSE cpp_files ${SRC_DIR}/*.cpp)
-
-add_link_options(-Wl,--exclude-libs,ALL)
-
-if(${CMAKE_BUILD_TYPE} STREQUAL "RELEASE" OR ${CMAKE_BUILD_TYPE} STREQUAL "RelWithDebInfo" OR ${CMAKE_BUILD_TYPE} STREQUAL "MinSizeRel")
-
-    message(STATUS "Building in ${CMAKE_BUILD_TYPE} mode, enabling optimizations")
-    # Better optimizations
-    add_compile_options(-O3)
-
-    # LTO
-    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-    add_compile_options(-flto)
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/ndkpath.txt")
+    file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/ndkpath.txt" ANDROID_NDK_PATH LIMIT_COUNT 1)
+elseif(DEFINED ENV{ANDROID_NDK_HOME})
+    set(ANDROID_NDK_PATH "$ENV{ANDROID_NDK_HOME}")
+else()
+    message(FATAL_ERROR "Run qpm2 ndk resolve before configuring")
 endif()
+file(TO_CMAKE_PATH "${ANDROID_NDK_PATH}" ANDROID_NDK_PATH)
+set(CMAKE_TOOLCHAIN_FILE "${ANDROID_NDK_PATH}/build/cmake/android.toolchain.cmake")
+set(ANDROID_PLATFORM 24)
+set(ANDROID_ABI arm64-v8a)
+set(ANDROID_STL c++_static)
+set(ANDROID_USE_LEGACY_TOOLCHAIN_FILE OFF)
 
-add_library(
-    beatsaverplusplus
-    SHARED
-    ${c_files}
-    ${cpp_files}
+project(beatsaverplusplus LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
+
+include(cmake/qpm-toolchain.cmake)
+file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.c src/*.cpp)
+add_library(beatsaverplusplus SHARED ${sources})
+target_include_directories(beatsaverplusplus PRIVATE include shared)
+target_compile_definitions(beatsaverplusplus PRIVATE MOD_ID="${PACKAGE_ID}" VERSION="${PACKAGE_VERSION}" UNITY_2021)
+target_compile_options(beatsaverplusplus PRIVATE -frtti -fexceptions -Wno-invalid-offsetof)
+target_link_options(beatsaverplusplus PRIVATE -Wl,--exclude-libs,ALL -Wl,--no-undefined)
+set_target_properties(beatsaverplusplus PROPERTIES
+    INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
+    INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON
+    INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL ON
 )
+target_link_libraries(beatsaverplusplus PRIVATE log z)
+qpm_apply_toolchain(beatsaverplusplus)
 
-file(GLOB so_files ${EXTERN_DIR}/libs/lib*.so)
-file(GLOB a_files ${EXTERN_DIR}/libs/lib*.a)
-
-target_link_libraries(
-    beatsaverplusplus
-    PRIVATE
-    log
-    z
-    ${EXTERN_DIR}/libs/libzip.so
-    ${EXTERN_DIR}/libs/libpaper2_scotland2.so
-    ${EXTERN_DIR}/libs/libweb-utils.so
+add_custom_command(TARGET beatsaverplusplus POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:beatsaverplusplus>/debug"
+    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:beatsaverplusplus>" "$<TARGET_FILE_DIR:beatsaverplusplus>/debug/"
+    COMMAND "${CMAKE_STRIP}" --strip-all "$<TARGET_FILE:beatsaverplusplus>"
+    VERBATIM
 )
-
-target_include_directories(beatsaverplusplus PRIVATE ${INCLUDE_DIR})
-target_include_directories(beatsaverplusplus PRIVATE ${SHARED_DIR})
-target_include_directories(beatsaverplusplus PRIVATE ${EXTERN_DIR}/includes)
-target_include_directories(beatsaverplusplus SYSTEM PRIVATE ${EXTERN_DIR}/includes/paper2_scotland2/shared/utfcpp/source)
-target_include_directories(beatsaverplusplus SYSTEM PRIVATE ${EXTERN_DIR}/includes/fmt/fmt/include/)
-target_include_directories(beatsaverplusplus SYSTEM PRIVATE ${EXTERN_DIR}/includes/beatsaber-hook/shared/rapidjson/include/)
-target_include_directories(beatsaverplusplus SYSTEM PRIVATE ${EXTERN_DIR}/includes/libil2cpp/il2cpp/libil2cpp)
-target_include_directories(beatsaverplusplus SYSTEM PRIVATE ${EXTERN_DIR}/includes/bs-cordl/include)
-target_compile_options(beatsaverplusplus PUBLIC -fdeclspec -Wno-invalid-offsetof)
-target_compile_definitions(beatsaverplusplus PRIVATE FMT_HEADER_ONLY)
-target_compile_definitions(beatsaverplusplus PRIVATE MOD_ID="${PACKAGE_NAME}")
-target_compile_definitions(beatsaverplusplus PRIVATE VERSION="${PACKAGE_VERSION}")
-target_compile_definitions(beatsaverplusplus PRIVATE UNITY_2021)
-
-add_custom_command(
-    TARGET beatsaverplusplus POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-    ${CMAKE_CURRENT_BINARY_DIR}/debug
-    COMMENT "Ensure debug dir exists"
-)
-
-add_custom_command(
-    TARGET beatsaverplusplus POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E rename
-    ${CMAKE_CURRENT_BINARY_DIR}/libbeatsaverplusplus.so ${CMAKE_CURRENT_BINARY_DIR}/debug/libbeatsaverplusplus.so
-    COMMENT "move normal binary into debug folder"
-)
-
-add_custom_command(
-    TARGET beatsaverplusplus POST_BUILD
-    COMMAND ${CMAKE_STRIP} -g -S -d --strip-all
-    ${CMAKE_CURRENT_BINARY_DIR}/debug/libbeatsaverplusplus.so -o ${CMAKE_CURRENT_BINARY_DIR}/libbeatsaverplusplus.so
-    COMMENT "Strip binary"
-)
-
-file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/debug)
-foreach(bin_file IN LISTS so_list a_list)
-    cmake_path(GET bin_file FILENAME file_name)
-
-    add_custom_command(
-        TARGET beatsaverplusplus POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy ${bin_file} ${CMAKE_CURRENT_BINARY_DIR}/debug/${file_name}
-        COMMENT "Copy so files for ndk stack"
-    )
-
-    add_custom_command(
-        TARGET beatsaverplusplus POST_BUILD
-        COMMAND ${CMAKE_STRIP} -g -S -d --strip-all
-        ${bin_file} -o ${CMAKE_CURRENT_BINARY_DIR}/${file_name}
-        COMMENT "Strip debug symbols from the dependencies"
-    )
-endforeach()

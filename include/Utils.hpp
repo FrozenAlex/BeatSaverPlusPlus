@@ -2,7 +2,10 @@
 
 #include <string>
 #include <filesystem>
-#include <ranges>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <vector>
 
 namespace BeatSaver::Utils {
     std::string ReplaceIllegalCharsInPath(std::string path);
