@@ -1,6 +1,8 @@
 #pragma once
 
-#include "web-utils/shared/Response.hpp"
+#include <functional>
+#include <type_traits>
+#include "web-utils/Response.hpp"
 #include "./Exceptions.hpp"
 #include "./Models/Serde.hpp"
 

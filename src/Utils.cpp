@@ -1,6 +1,9 @@
 #include "Utils.hpp"
-#include "zip/shared/zip.h"
-#include "web-utils/shared/DownloaderUtility.hpp"
+#include "zip/zip.h"
+#include <functional>
+#include <type_traits>
+#include <unordered_map>
+#include "web-utils/DownloaderUtility.hpp"
 
 #include <algorithm>
 #include <fstream>

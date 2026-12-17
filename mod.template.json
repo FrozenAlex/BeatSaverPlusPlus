@@ -1,16 +1,19 @@
 {
-    "_QPVersion": "0.1.1",
-    "name": "BeatSaverPlusPlus",
-    "id": "beatsaverplusplus",
-    "author": "RedBrumbler",
-    "version": "${version}",
-    "packageId": "com.beatgames.beatsaber",
-    "isLibrary": true,
-    "description": "C++ library to interact with beatsaver",
-    "dependencies": [],
-    "lateModFiles": [],
-    "libraryFiles": [
-        "${binary}"
-    ],
-    "fileCopies": []
-  }
+  "_QPVersion": "1.1.0",
+  "name": "BeatSaverPlusPlus",
+  "id": "${mod_id}",
+  "author": "RedBrumbler",
+  "version": "${version}",
+  "packageId": "com.beatgames.beatsaber",
+  "isLibrary": true,
+  "description": "C++ library to interact with beatsaver",
+  "dependencies": [],
+  "lateModFiles": [],
+  "libraryFiles": [
+    "libbeatsaverplusplus.so",
+    "libzip.so"
+  ],
+  "fileCopies": [],
+  "modloader": "Scotland2",
+  "modFiles": []
+}
